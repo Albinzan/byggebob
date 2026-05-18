@@ -5,7 +5,18 @@ public class ProjectByggebob {
     public static void main(String[] args) {
         Scanner input = new Scanner(System.in);
         Random r = new Random();
-        int[] positioner = new int[2];
+        System.out.println("Hur många spelare mellan 2 och 9");
+        int spelarantal = input.nextInt();
+        while (spelarantal<2 || spelarantal>9) {
+            if (spelarantal<2) {
+                System.out.println("För lite spelare");
+            }
+            else if (spelarantal>9) {
+                System.out.println("För många spelare");
+            }
+            spelarantal = input.nextInt();
+        }
+        int[] positioner = new int[spelarantal];
         int[] handelseplatser = new int[10];
         for (int i=0; i<=9; i++) {
             handelseplatser[i] = r.nextInt(44)+7;
@@ -27,18 +38,13 @@ public class ProjectByggebob {
         ritabanan(handelseplatser,positioner);
         //får koden att upprepas
         while (run) {            
-            if (positioner[1]>=50) {
-                run=false;
-                System.out.println("Motståndaren vann!");
-            }
             System.out.println("Din tur");
             input.nextLine();
             positioner[0]+=tärning();
             for (int i=0; i<10; i++) {
                 if (positioner[0]>=50) {
-                    run=false;
                     System.out.println("Du vann!");
-                    break;
+                    System.exit(0);
                 }
                 if (positioner[0]==handelseplatser[i]) {
                     positioner[0] = special(r.nextInt(2)+1, positioner[0]);
@@ -47,49 +53,29 @@ public class ProjectByggebob {
                 }
                 else if (i==9) {
                     System.out.println("Din plats är: " + (positioner[0]+1));
-                }
-                if (positioner[0]==positioner[1]) {
-                    System.out.println("Ni hamnade på samma plats,");
-                    if (r.nextInt(2)==0) {
-                        positioner[0]-=2;
-                        System.out.println("De knuffade back dig, ta två steg bakåt");
-                    }
-                    else {
-                        System.out.println("Du knuffade förbi dem, gå ett steg framåt");
-                        positioner[0]+=1;
-                    }
                 }                
             }
-            System.out.println("Motståndare tur");
-            input.nextLine();
-            positioner[1]+=tärning();
-            for (int i=0; i<10; i++) {
-                if (positioner[1]>=50) {
-                    run=false;
-                    System.out.println("Motståndaren vann!");
-                    break;
-                }
-                //kollar om spelaren är på en specialplats
-                if (positioner[1]==handelseplatser[i]) {
-                    positioner[1] = fiendespecial(r.nextInt(3)+1, positioner[1]);
-                    System.out.println("Motsåndare plats är nu: " + positioner[1]);
-                    break;
-                }
-                else if (i==9) {
-                    System.out.println("Motståndare plats är: " + positioner[1]);
-                }
-            }
-            if (positioner[0]==positioner[1]) {
-                System.out.println("Ni hamnade på samma plats,");
-                if (r.nextInt(2)==0) {
-                    positioner[1]-=2;
-                    System.out.println("Du knuffade back dem, ta två steg bakåt");
-                }
-                else {
-                    System.out.println("De knuffade förbi dig, gå ett steg framåt");
-                    positioner[1]+=1;
+            for (int j=1; j<positioner.length; j++) {
+                System.out.println("Motståndare "+j+" tur");
+                input.nextLine();
+                positioner[j]+=tärning();
+                for (int i=0; i<10; i++) {
+                    if (positioner[j]>=50) {
+                        System.out.println("Motståndare "+j+" vann!");
+                        System.exit(0);
+                    }
+                    //kollar om spelaren är på en specialplats
+                    if (positioner[j]==handelseplatser[i]) {
+                        positioner[j] = fiendespecial(r.nextInt(3)+1, positioner[j]);
+                        System.out.println("Motsåndare "+j+" plats är nu: " + positioner[j]);
+                        break;
+                    }
+                    else if (i==9) {
+                        System.out.println("Motståndare "+j+" plats är: " + positioner[j]);
+                    }
                 }
             }
+            ritabanan(handelseplatser,positioner);
         }        
     }
     //tärningens funktion
@@ -171,6 +157,7 @@ public class ProjectByggebob {
         }
         return spelarevann;
     }
+    //ritarbanan
     public static void ritabanan(int[] a, int[] b) {
         int x=0;
         System.out.println();
@@ -181,15 +168,13 @@ public class ProjectByggebob {
                     System.out.print("- ");
                     break;
                 }
-                else if (b[0]==i) {
-                    System.out.print("1 ");
-                    break;
+                if (j<b.length) {
+                    if (i==b[j]) {
+                        System.out.print((j+1)+" ");
+                        break;
+                    }
                 }
-                else if (b[1]==i) {
-                    System.out.print("2 ");
-                    break;
-                }
-                else if (j==9) {
+                if (j==9) {
                     System.out.print("_ ");
                     break;
                 }
